@@ -1552,6 +1552,8 @@ function buildTertulia(T) {
   const ep = T('Epocas').filter(r => norm(r.nombre) && num(r.desde) != null).sort((a, b) => num(a.desde) - num(b.desde));
   if (ep.length) { ERAS = ep.map(r => norm(r.nombre)); ERA_FROM = ep.map(r => num(r.desde)); MEDAL_ICON = ep.map(r => norm(r.icono) || '🏅'); SEGS = ERA_FROM.map((d, i) => i < ERA_FROM.length - 1 ? `${d}–${ERA_FROM[i + 1] - 1}` : `${d}–hoy`); }
   DB.museo = new Map(T('Museo').filter(r => idn(r.id) && norm(r.foto_url)).map(r => [idn(r.id), imgUrl(r.foto_url, 'museo', idn(r.id))]));
+  /* fotos de los momentos cargadas en la pestaña Museo (filas escena_...) */
+  DB.museo.forEach((u, k) => { if (!k.startsWith('escena_')) return; const e = [...DB.esc.values()].find(x => x.id.startsWith(k.slice(7))); if (e) e.img = u; });
   const by = (rows, k, f) => { const m = new Map(); rows.forEach(r => { const e = idn(r[k]); if (!e) return; if (!m.has(e)) m.set(e, []); m.get(e).push(f(r)); }); return m; };
   const g3 = (r, k) => ({ f: norm(r[k + '_f']), m: norm(r[k + '_m']) || norm(r[k + '_f']), nb: norm(r[k + '_nb']) || norm(r[k + '_f']) });
   DB.roles = by(T('Roles').filter(r => norm(r.rol_f)), 'escenario_id', r => ({ o: num(r.orden) ?? 9, rol: g3(r, 'rol'), sit: g3(r, 'situacion'), pens: norm(r.pensamiento), v: norm(r.textos_de) ? genderKey(r.textos_de) : '' }));
@@ -1629,7 +1631,7 @@ function openFuentes(id) {
     ${fs.map(f => { const p = DB.pen.get(f.pen); return `<div class="fue">${p ? penPt(p, 'round', 14) : ''}<div>${p ? `<b>${esc(p.nombre)}</b>` : ''}<p>${esc(f.f)}</p><small>${esc(f.q)}</small>${f.u ? `<a href="${esc(f.u)}" target="_blank" rel="noopener">Abrir la fuente ↗</a>` : ''}</div></div>`; }).join('')}</div>`);
 }
 /* false: el juego usa datos-respaldo.js. true: lee la planilla (tiene que ser visible con el link) */
-const PLANILLA_PUBLICA = false;
+const PLANILLA_PUBLICA = true;
 async function loadData() {
   if (!PLANILLA_PUBLICA) { buildDB(window.TERTULIA_RESPALDO || {}); DB.source = "fija"; return; }
   try {
@@ -3235,7 +3237,9 @@ const MUS_IMG = { fachada: '1uxUHGOk0Aw2eJfB7GSBo5m1_SeUMqPxJ', pasillo: '169gV2
   sala_0: '1NPVvp6W_CexyOhk5KhM156LwpdPfs-VS', sala_1: '1hWRFmI3HW7F8o3L4NziBS-WP8UAz5c16', sala_2: '1L-oigEagXd4Ysaii53nQTtGkeLZ2py2I',
   sala_3: '1o7YLCORTuoxum9tnpFKH5Bi-tYNJsrWe', sala_4: '1lHjoLj-zbUuXFUz46f7rBf8QQPjIIk0d', sala_5: '1cEI1cRTk5fULzSlSbV61E3rN8WPG6LL6', sala_6: '1HFuzNS8w9IeXvXKWH924NB2jtvETtITu' };
 /* una sala por época; la foto se cambia en la pestaña Museo (las fotos propias se arman con tres vitrinas) */
-const musMia = k => (DB.museo && DB.museo.get(k)) || '';
+/* si en la planilla no hay foto, usa la que vino con el juego */
+const MUS_LOCAL = ['fachada', 'pasillo', 'sala_1', 'sala_2', 'sala_3', 'sala_4', 'sala_5', 'salon'];
+const musMia = k => (DB.museo && DB.museo.get(k)) || (MUS_LOCAL.includes(k) ? `museo-${k}.webp` : '');
 const V_XIX = [[24.0, 71.8, 45.3, 13.9], [42.9, 69.6, 48.5, 11.1], [56.4, 68.0, 50.7, 9.2], [66.1, 66.6, 52.1, 8.0]], V_45 = [[12.7, 61.8, 37.8, 12.4], [31.3, 61.8, 37.8, 10.5], [50.0, 61.8, 37.8, 8.9], [68.6, 61.8, 37.8, 10.5], [87.3, 61.8, 37.8, 12.4]], V_XXI = [[22.2, 65.2, 42.4, 13.6], [50.0, 65.2, 42.4, 10.5], [77.8, 65.2, 42.4, 13.6]];
 const MUS_R = [0, 1, 2, 3, 4, 5].map(i => ({ get n() { return ERAS[i] || ''; }, g: i, k: 'sala_' + i, get f() { return musMia('sala_' + (i + 1)) || (i < 3 ? 'sala-xix.jpg' : i < 5 ? 'sala-1945.jpg' : 'sala-xxi.jpg'); }, get s() { return musMia('sala_' + (i + 1)) ? V_XXI : i < 3 ? V_XIX : i < 5 ? V_45 : V_XXI; } }));
 const MUS_G = MUS_R.map((x, i) => ({ get n() { return ERAS[i] || ''; }, r: [i] }));
