@@ -1278,6 +1278,10 @@ body{background:#0A2342!important;background-image:radial-gradient(ellipse at 50
 .mvit>i{position:absolute;right:8%;bottom:5%;font-style:normal;font-size:calc(var(--w) * .16cqw);opacity:.7}
 .mvit::before{content:"";position:absolute;inset:0;border-radius:2px;box-shadow:inset 0 0 0 0 rgba(var(--goldRgb),0);transition:box-shadow .25s}
 .mvit:hover::before{box-shadow:inset 0 0 0 .18cqw rgba(253,230,138,.85),0 0 2.5cqw rgba(253,230,138,.35)}
+.mvit.big .mvin{inset:0}.mvit.big .mvin .oimg{width:100%;height:100%;filter:drop-shadow(.3cqw .3cqw .5cqw rgba(0,0,0,.45))}.mvit.big::before{display:none}.mvit.big:hover .oimg{filter:drop-shadow(0 0 .9cqw rgba(253,230,138,.85))}
+.mvit.big .mvsh{left:0;right:4%;bottom:2%;height:15%;background:radial-gradient(ellipse,rgba(0,0,0,.72),rgba(0,0,0,.3) 55%,transparent 72%)}
+.mvit.big.lock .oimg{filter:brightness(0) blur(.12cqw);opacity:.42}.mvit.big>i{right:auto;left:50%;top:42%;bottom:auto;transform:translate(-50%,-50%);font-size:3cqw;opacity:.95}
+.mvit.big .mvlab{top:auto;bottom:-6.6%;transform:translateX(-50%);max-width:92%}
 .mvit.new::before{animation:mvNew 1.4s ease-in-out 3}
 .mvit.soon{cursor:default;animation:mvIn .6s ease both}.mvit.soon .mvin{align-items:center;filter:grayscale(1);opacity:.5}.mvit.soon .qm{font-size:calc(var(--w) * .32cqw);color:#fff}.mvit.soon .mvlab{background:linear-gradient(180deg,#6B675F,#47443E);color:#E7E2D6;font-style:italic;text-transform:none}.mvit.soon:hover::before{box-shadow:none}
 .mvit.drawn{border:.12cqw solid rgba(190,225,220,.55);border-bottom:0;background:linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 40%,rgba(255,255,255,.08));box-shadow:inset 0 0 1.2cqw rgba(255,255,255,.06)}
@@ -3076,8 +3080,10 @@ function parseRule(v) {
   return out.length ? out : null;
 }
 const DEF_RULE = STATS.map(k => ({ k, op: '>=', v: -10 }));
-function parseObj(v, f, id) { v = norm(v); if (!v) return null; const [ic, nombre, txt] = v.split('|').map(x => x.trim()); return nombre ? { ic: ic || '🏺', nombre, txt: txt || '', foto: norm(f) ? imgUrl(f, 'objetos', id) : '' } : null; }
-const objVis = o => `${o.foto ? `<img class="oimg" src="${esc(o.foto)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(o.ic)}</span>`;
+function parseObj(v, f, id) { v = norm(v); if (!v) return null; const [ic, nombre, txt] = v.split('|').map(x => x.trim()); return nombre ? { ic: ic || '🏺', nombre, txt: txt || '', foto: norm(f) ? imgUrl(f, 'objetos', id) : OBJ_LOCAL.includes(id) ? `objeto-${id}.svg` : '', alt: OBJ_LOCAL.includes(id) ? `objeto-${id}.svg` : '' } : null; }
+/* dibujos que vienen con el juego: se usan si no hay foto en objeto_foto, o si la foto no carga */
+const OBJ_LOCAL = ['constitucion_1853', 'desierto_1879', 'saenz_pena_1912', 'reforma_1918', 'octubre_1945', 'voto_femenino_1947', 'cordobazo_1969', 'dictadura_1977'];
+const objVis = o => `${o.foto ? `<img class="oimg" src="${esc(o.foto)}" alt="" loading="lazy" ${o.alt && o.alt !== o.foto ? `data-alt="${o.alt}"` : ''} onerror="const a=this.dataset.alt;if(a){delete this.dataset.alt;this.src=a}else this.remove()">` : ''}<span>${esc(o.ic)}</span>`;
 function missionDone(id) { const e = DB.esc.get(id), hs = (P.hist || {})[id], d = hs && (DB.dec.get(id) || []).find(x => x.pen === hs.pen); return !!(e && d && ruleOk(missionOf(e).rule, d.fx)); }
 function missionOf(e) { return { txt: e.mision || 'Tomá una decisión que no haga caer ninguna barra más de 10 puntos.', rule: e.regla || DEF_RULE }; }
 function ruleOk(rule, fx) { return rule.every(c => { const x = fx[c.k] || 0; return c.op === '>=' ? x >= c.v : c.op === '<=' ? x <= c.v : c.op === '>' ? x > c.v : c.op === '<' ? x < c.v : x === c.v; }); }
@@ -3289,6 +3295,11 @@ function museoHTML() {
     return `<button class="mob ${won ? 'won' : 'lock'} ${nw ? 'new' : ''} ${row ? 'back' : ''}" style="left:${x}%;top:${y}%;--s:${sc2};animation-delay:${(row ? 0 : .15) + k * .08}s" onclick="museoInfo('${e.id}')" title="${esc(won ? e.obj.nombre : '?')}">
       <span class="mpool"></span><span class="mspot"></span><span class="mglass2">${won ? objVis(e.obj) : '<span class="qm">?</span><i>🔒</i>'}<em class="mcap2"></em></span><span class="mped"><span class="mtopf"></span><span class="mlab">${won ? esc(e.obj.nombre) : esc(fmtY(e.anio))}</span></span><span class="mrefl"></span></button>`; };
   const SLOTS = R.s || [];
+  /* objetos en tamaño real, sin vitrina, sobre la tarima que trae la foto de la sala: centro, base, tope y ancho en % */
+  const MUS_BIG = { mayo_1810: { img: 'grande-mayo_1810.webp', s: [50, 81.8, 34, 25.6] } };
+  const big = e => /^museo-/.test(musMia('sala_' + (i + 1))) && MUS_BIG[e.id];
+  const vitBig = (e, B) => { const [cx, b, t, w] = B.s, won = !!P.museo[e.id], nw = won && !(P.museoSeen || {})[e.id];
+    return `<button class="mvit big ${won ? 'won' : 'lock'} ${nw ? 'new' : ''}" style="left:${cx - w / 2}%;top:${t}%;width:${w}%;height:${b - t}%;--w:${w}" onclick="museoInfo('${e.id}')" title="${esc(won ? e.obj.nombre : '?')}"><span class="mvsh"></span><span class="mvin"><img class="oimg" src="${B.img}" alt=""></span>${won ? '' : '<i>🔒</i>'}<span class="mvlab">${won ? esc(e.obj.nombre) : esc(fmtY(e.anio))}</span></button>`; };
   const vit = (e, k) => { const [cx, b, t, w, dr] = SLOTS[k], won = !!P.museo[e.id], nw = won && !(P.museoSeen || {})[e.id], st = `left:${cx - w / 2}%;top:${t}%;width:${w}%;height:${b - t}%;--w:${w};animation-delay:${.1 + k * .07}s`;
     if (soon.has(e.id)) return `<button class="mvit soon ${dr ? 'drawn' : ''}" style="${st}" disabled title="Próximamente"><span class="mvin"><span class="qm">⏳</span></span><span class="mvsh"></span><span class="mvlab">Próximamente</span></button>`;
     return `<button class="mvit ${won ? 'won' : 'lock'} ${nw ? 'new' : ''} ${dr ? 'drawn' : ''}" style="left:${cx - w / 2}%;top:${t}%;width:${w}%;height:${b - t}%;--w:${w};animation-delay:${.1 + k * .07}s" onclick="museoInfo('${e.id}')" title="${esc(won ? e.obj.nombre : '?')}">
@@ -3296,7 +3307,7 @@ function museoHTML() {
       <span class="mvlab">${won ? esc(e.obj.nombre) : esc(fmtY(e.anio))}</span></button>`; };
   return `<div class="mus sala vits" id="mus" style="${musStyle(i)}">
       <div class="mscroll"><div class="mstage"><img class="mbgi" src="${musRImg(R)}" alt="" onerror="this.style.visibility='hidden'">
-        ${a.slice(0, SLOTS.length).map(vit).join('')}
+        ${a.slice(0, SLOTS.length).map((e, k) => soon.has(e.id) || !big(e) ? vit(e, k) : vitBig(e, big(e))).join('')}
         ${a.length > SLOTS.length ? `<div class="mextra">${a.slice(SLOTS.length).map(e => soon.has(e.id) ? `<button class="mxo" disabled title="Próximamente">⏳</button>` : `<button class="mxo" onclick="museoInfo('${e.id}')">${P.museo[e.id] ? objVis(e.obj) : '?'}</button>`).join('')}</div>` : ''}
       </div></div>
       <div class="mbar"><button class="mback" onclick="musGo(${inAnte ? `'a${G}'` : "'hall'"})">← ${inAnte ? 'Antesala' : 'Pasillo'}</button><b>${esc(MUS_R[i].n)}</b><span>${w}/${n}</span></div>
