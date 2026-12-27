@@ -1326,7 +1326,7 @@ body{background-image:radial-gradient(ellipse at 50% -10%,rgba(116,172,223,.38),
 .home h1.big{color:#fff}.home .cta .btn-ghost{border-color:rgba(159,208,250,.6)!important;background:rgba(10,35,66,.45)!important}.home .kicker{opacity:1!important}.home .resetlink{opacity:.85!important;display:inline-block!important}
 @media(max-width:700px){.solg{width:46vw;right:-17vw;top:1vh}}
 .mapa .tierra{fill:#3F7DB8!important;stroke:#CFE6FA!important}
-.modal .box{background:linear-gradient(180deg,#143A66,#0D2C50)!important;border-color:rgba(116,172,223,.5)!important}.fues,.dipbox{padding:24px 22px}
+.modal .box{background:linear-gradient(180deg,#143A66,#0D2C50)!important;border-color:rgba(116,172,223,.5)!important}.mus .mdoor{top:62%!important;height:17%!important}.fues,.dipbox{padding:24px 22px}
 .mus.hall,.mus.out{background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 120px),linear-gradient(180deg,#74ACDF 0,#CFE6FA 34%,#4F86BC 60%,#0A2342)!important}
 .rolb span{color:var(--cielo)}
 .home h1.big{font-size:clamp(40px,11vw,92px)!important}.baj{display:block;font-size:.34em;line-height:1.2;color:var(--gold);margin-top:.35em;letter-spacing:.02em}
@@ -1627,7 +1627,10 @@ function openFuentes(id) {
   openModal(`<div class="fues"><h3 class="serif">¿De dónde sale esto?</h3><p class="muted">Las posturas de «${esc(zTitle(e.titulo))}» están contadas con palabras del juego. Estos son los documentos y estudios para leer más.</p>
     ${fs.map(f => { const p = DB.pen.get(f.pen); return `<div class="fue">${p ? penPt(p, 'round', 14) : ''}<div>${p ? `<b>${esc(p.nombre)}</b>` : ''}<p>${esc(f.f)}</p><small>${esc(f.q)}</small>${f.u ? `<a href="${esc(f.u)}" target="_blank" rel="noopener">Abrir la fuente ↗</a>` : ''}</div></div>`; }).join('')}</div>`);
 }
+/* false: el juego usa datos-respaldo.js. true: lee la planilla (tiene que ser visible con el link) */
+const PLANILLA_PUBLICA = false;
 async function loadData() {
+  if (!PLANILLA_PUBLICA) { buildDB(window.TERTULIA_RESPALDO || {}); DB.source = "fija"; return; }
   try {
     const res = await Promise.all([...TABS.map(fetchTabRetry), ...EXTRA.map(t => fetchTabRetry(t).catch(() => []))]);
     const raw = {}; TABS.forEach((t, i) => raw[t] = res[i]); EXTRA.forEach((t, i) => raw[t] = res[TABS.length + i] || []);
@@ -3777,7 +3780,7 @@ function resetGame() { try { localStorage.removeItem(STORE); } catch (e) {} loca
 (async function () {
   loadP(); updCount(); updSndBtn();
   await loadData();
-  $('#foot').innerHTML = DB.source === 'planilla' ? 'Contenido conectado a la planilla de Google Sheets'
+  $('#foot').innerHTML = DB.source === 'planilla' || DB.source === 'fija' ? ''
     : DB.source === 'cache' ? `No se pudo leer la planilla: se muestra la última versión guardada (${new Date(DB.cacheT).toLocaleString('es-AR')}).<button onclick="location.reload()">Reintentar</button>`
     : 'No se pudo leer la planilla: se muestra la copia de respaldo.<button onclick="location.reload()">Reintentar</button>';
   if (!P.ava) S.screen = 'avatar';
