@@ -1337,7 +1337,7 @@ body{background-image:radial-gradient(ellipse at 50% -10%,rgba(116,172,223,.38),
 .noava #nav,.noava #sndbtn{visibility:hidden}
 .avw{max-width:920px}.avg{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;margin-top:20px}
 .avpic,.rolpic{aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#2A2622}.avpic img,.rolpic img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
-.avers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.avers button,.selt button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}.avers .on,.selt .on,.avb.on{background:var(--gold);color:#1C1408;border-color:var(--gold)}
+.avers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.avers button,.selt button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}.avers .on,.selt .on,.avb.on{background:var(--gold);color:#1C1408;border-color:var(--gold)}
 .avg label,.avl{display:block;font-weight:700;margin:18px 0 8px}.avg label{margin-top:0}.avg input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:500 16px var(--sans);padding:8px 14px}
 .avrow{display:flex;flex-wrap:wrap;gap:10px}.avb{min-height:46px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .avf{width:96px;height:120px;border-radius:14px;overflow:hidden;border:3px solid var(--line)}.avf.on{border-color:var(--gold)}.avf img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
@@ -1351,7 +1351,7 @@ body{background-image:radial-gradient(ellipse at 50% -10%,rgba(116,172,223,.38),
 .maplist h3{font-family:var(--serif);font-size:24px}.maplist>p{font-size:14px;margin:4px 0 14px}.mapi{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}.mapi>b{font-family:var(--serif);color:var(--gold);font-size:18px}.mapi span{font-weight:700}.mapi small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}.mapi i{font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}.mapi:disabled{opacity:.6;cursor:default}.mapi:disabled i{color:var(--muted)}
 .conx{margin-top:34px;text-align:left}.conx h3{font-family:var(--serif);font-size:22px;margin-bottom:12px;text-align:center}.conc{display:block;width:100%;text-align:left;padding:16px 18px;border-radius:16px;border:1px solid rgba(var(--goldRgb),.35);background:var(--card);margin-bottom:12px}.conc small{color:var(--gold);font-weight:700}.conc b{display:block;font-size:17px;margin:4px 0}.conc p{line-height:1.55;font-size:14.5px;color:#DCE8F4}.conc i{display:block;font-style:normal;font-weight:700;margin-top:8px;font-size:13.5px}.conc:disabled{cursor:default}.conc:disabled i{color:var(--muted)}
 .fues h3{font-size:24px;margin-bottom:6px}.fue{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line);margin-top:12px}.fue .pt{width:46px;height:46px}.fue p{line-height:1.5;margin:2px 0}.fue small{display:block;color:var(--muted);line-height:1.5}.fue a{display:inline-block;margin-top:6px;color:var(--gold);font-weight:700}
-@media(max-width:700px){.avg,.rolw,.mapw{grid-template-columns:minmax(0,1fr)}.avpic{aspect-ratio:1/1;max-height:46vh;width:100%}.rolpic{aspect-ratio:16/11}.mapa{max-height:56vh}}
+@media(max-width:700px){.avg,.rolw,.mapw{grid-template-columns:minmax(0,1fr)}.avpic{aspect-ratio:1/1;max-height:46vh;width:100%}.rolpic{aspect-ratio:1/1;max-height:52vh}.rolpic img{object-position:50% 35%}.mapa{max-height:56vh}}
 #app[data-era="0"]{--gold:#8CCBFF;--gold2:#3B82C4;--goldRgb:140,203,255;--gold2Rgb:59,130,196}
 #app[data-era="1"]{--gold:#FF8A80;--gold2:#B3261E;--goldRgb:255,138,128;--gold2Rgb:179,38,30}
 #app[data-era="2"]{--gold:#E7B56A;--gold2:#9A6420;--goldRgb:231,181,106;--gold2Rgb:154,100,32}
@@ -1570,9 +1570,11 @@ function buildTertulia(T) {
 }
 /* ---------- TU PERSONAJE: se crea una vez y la ropa cambia con la época ---------- */
 const CARAS = { f: ['mujer1', 'mujer2'], m: ['varon1', 'varon2'], nb: ['nb1', 'nb2'] };
-const ROPA = ['1810', '1845', '1884', '1945', '1970', '2001'];
+const ROPA = ['1810', '1845', '1884', '1915', '1945', '1970', '1985', '2001'];
+/* que ropa usa cada momento segun su anio */
+const ropaDe = y => { const i = [1829, 1861, 1899, 1929, 1959, 1979, 1999].findIndex(t => y <= t); return i < 0 ? 7 : i; };
 const G_LBL = { f: 'Mujer', m: 'Varón', nb: 'No binarie' };
-const avaImg = (era, cara) => `img/personajes/${cara || (P.ava && P.ava.cara) || 'mujer1'}-${ROPA[Math.min(era, ROPA.length - 1)]}.webp`;
+const avaImg = (era, cara) => { const y = ROPA[Math.min(era, ROPA.length - 1)]; return `${y === '1915' || y === '1985' ? 'personaje-' : 'img/personajes/'}${cara || (P.ava && P.ava.cara) || 'mujer1'}-${y}.webp`; };
 /* texto común del momento (lo que comparten los tres contextos de la planilla) y pregunta final */
 function ctxBase(e) {
   const c = [e.ctx.f, e.ctx.m, e.ctx.nb].filter(Boolean); if (c.length < 2) return (c[0] || '').replace(/\s*¿[^¿?]+\?\s*$/, '');
@@ -1737,7 +1739,7 @@ function startSlides() {
 /* ---------- SELECCIÓN: momento histórico -> personaje de esa época ---------- */
 const GEN_NAMES = { f: 'Una mujer de la época', m: 'Un hombre de la época', nb: 'Una persona de la época' };
 function sceneChars(e) {
-  const g = (P.ava && P.ava.g) || 'nb', foto = avaImg(eraIdxYear(e.anio ?? 0));
+  const g = (P.ava && P.ava.g) || 'nb', foto = avaImg(ropaDe(e.anio ?? 0));
   const rs = (DB.roles && DB.roles.get(e.id)) || [];
   const mk = (id, r) => ({ id, g, v: r.v || g, nombre: P.nombre || 'Vos', rol: r.rol[g], desc: r.sit[g], sit: r.sit[g], pens: r.pens, principal: e.id, foto, prio: e.pens });
   if (rs.length) return rs.map((r, i) => mk(`rol_${e.id}_${i + 1}`, r));
