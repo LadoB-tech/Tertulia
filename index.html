@@ -1278,7 +1278,7 @@ body{background:#0A2342!important;background-image:radial-gradient(ellipse at 50
 .mvit>i{position:absolute;right:8%;bottom:5%;font-style:normal;font-size:calc(var(--w) * .16cqw);opacity:.7}
 .mvit::before{content:"";position:absolute;inset:0;border-radius:2px;box-shadow:inset 0 0 0 0 rgba(var(--goldRgb),0);transition:box-shadow .25s}
 .mvit:hover::before{box-shadow:inset 0 0 0 .18cqw rgba(253,230,138,.85),0 0 2.5cqw rgba(253,230,138,.35)}
-.mvit.big .mvin{inset:0}.mvit.big .mvin .oimg{width:100%;height:100%;filter:drop-shadow(.3cqw .3cqw .5cqw rgba(0,0,0,.45))}.mvit.big::before{display:none}.mvit.big:hover .oimg{filter:drop-shadow(0 0 .9cqw rgba(253,230,138,.85))}
+.avgb{padding:0;text-align:center;max-width:none}.avgb a{color:var(--cielo);text-decoration:underline}.avgo{margin-top:8px;color:var(--cielo);font-size:15px}.mvit.big .mvin{inset:0}.mvit.big .mvin .oimg{width:100%;height:100%;filter:drop-shadow(.3cqw .3cqw .5cqw rgba(0,0,0,.45))}.mvit.big::before{display:none}.mvit.big:hover .oimg{filter:drop-shadow(0 0 .9cqw rgba(253,230,138,.85))}
 .mvit.big .mvsh{left:0;right:4%;bottom:2%;height:15%;background:radial-gradient(ellipse,rgba(0,0,0,.72),rgba(0,0,0,.3) 55%,transparent 72%)}
 .mvit.big.lock .oimg{filter:brightness(0) blur(.12cqw);opacity:.42}.mvit.big>i{right:auto;left:50%;top:42%;bottom:auto;transform:translate(-50%,-50%);font-size:3cqw;opacity:.95}
 .mvit.big .mvlab{top:auto;bottom:-6.6%;transform:translateX(-50%);max-width:92%}
@@ -1358,6 +1358,8 @@ body{background-image:radial-gradient(ellipse at 50% -10%,rgba(116,172,223,.38),
 #app[data-era="3"]{--gold:#F9C22E;--gold2:#D08A00;--goldRgb:249,194,46;--gold2Rgb:208,138,0}
 #app[data-era="4"]{--gold:#C3CDDB;--gold2:#66758C;--goldRgb:195,205,219;--gold2Rgb:102,117,140}
 #app[data-era="5"]{--gold:#C7E6FF;--gold2:#4A90D0;--goldRgb:199,230,255;--gold2Rgb:74,144,208}
+.disc:has(.mcut),.medal.off .disc:has(.mcut),.tsmedal:has(.mcut){background:none;border:0;box-shadow:none;overflow:visible;border-radius:0;position:relative}.disc .mcut,.tsmedal .mcut{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;filter:drop-shadow(0 5px 9px rgba(0,0,0,.5))}
+.medals .disc:has(.mcut){width:112px;height:112px}.tsm.big .disc:has(.mcut){width:104px;height:104px}.tsmedal:has(.mcut){width:170px;height:170px;animation:none}.trophy-pop .disc:has(.mcut){width:210px!important;height:210px!important}
 </style>
 </head>
 <body>
@@ -1583,7 +1585,9 @@ function vAvatar() {
   if (!AV) AV = Object.assign({ g: 'f', cara: 'mujer1' }, P.ava || {}, { nombre: P.nombre || '' });
   const nuevo = !P.ava;
   return `<div class="wrap avw">
+    ${nuevo ? `<button class="muted" style="font-size:13px;margin-bottom:10px" onclick="go('${PEDIDO ? 'select' : 'home'}')">← Volver</button>` : ''}
     <h2 class="t">${nuevo ? '¿Quién vas a ser?' : 'Tu personaje'}</h2>
+    ${nuevo && PEDIDO ? `<p class="avgo">Destino: <b>${esc(zTitle(DB.esc.get(PEDIDO).titulo))}</b>, ${esc(fmtY(DB.esc.get(PEDIDO).anio))}</p>` : ''}
     <p class="muted" style="margin-top:6px">${nuevo ? 'Creás a tu personaje una vez y viajás con él por toda la historia. La ropa cambia sola en cada época.' : 'Podés cambiarlo cuando quieras. No perdés nada de lo que ganaste.'}</p>
     <div class="avg">
       <div><div class="avpic"><img id="avimg" src="${avaImg(avEra, AV.cara)}" alt="Tu personaje"></div>
@@ -1593,9 +1597,12 @@ function vAvatar() {
         <span class="avl">Género</span><div class="avrow">${Object.entries(G_LBL).map(([g, l]) => `<button type="button" class="avb ${AV.g === g ? 'on' : ''}" onclick="avSet('g','${g}')">${l}</button>`).join('')}</div>
         <span class="avl">Cara</span><div class="avrow">${CARAS[AV.g].map((c, i) => `<button type="button" class="avf ${AV.cara === c ? 'on' : ''}" aria-label="Cara ${i + 1}" onclick="avSet('cara','${c}')"><img src="${avaImg(avEra, c)}" alt=""></button>`).join('')}</div>
         <button class="btn btn-gold" type="submit" style="margin-top:22px;width:100%">${nuevo ? 'Empezar el viaje →' : 'Guardar'}</button>
+        ${avG()}
       </form>
     </div></div>`;
 }
+/* ingreso con Google en la pantalla del personaje */
+function avG() { const h = gBlock(); if (!h) return ''; setTimeout(gRender, 0); return `<div class="namebox avgb">${h}<p class="gmsg"><a href="privacidad.html" target="_blank" rel="noopener">Qué datos guardamos</a></p></div>`; }
 function avSet(k, v) { if (k === 'era') avEra = v; else AV[k] = v; if (k === 'g') AV.cara = CARAS[v][0]; sfx('click'); render(); }
 let PEDIDO = null;
 function avSave() {
@@ -1665,14 +1672,16 @@ let S = { screen: 'home', g: null, run: null, filter: 'Todas' };
 let slideTimer = null;
 function go(screen, opts = {}) {
   sfx('page');
-  if (!P.ava) screen = 'avatar';
+  /* el personaje se crea recién al entrar a un momento; PEDIDO recuerda a cuál */
+  if (!P.ava && (screen === 'run' || (screen === 'select' && opts.scene))) { PEDIDO = opts.scene || null; screen = 'avatar'; }
+  else if (screen !== 'avatar') PEDIDO = null;
   S.screen = screen; Object.assign(S, opts);
   if (screen === 'select' && !('scene' in opts)) S.scene = null;
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function render() {
   clearInterval(slideTimer);
-  document.body.classList.toggle('noava', !P.ava);
+  
   const ti = $('#tlinfo'); if (ti) ti.classList.remove('on');
   document.querySelectorAll('#nav button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === S.screen || (S.screen === 'run' && b.dataset.s === 'select')));
   const v = { home: vHome, select: vSelect, run: vRun, timeline: vTimeline, gallery: vGallery, legacy: vLegacy, avatar: vAvatar }[S.screen] || vHome;
@@ -1699,7 +1708,7 @@ function vHome() {
     <svg class="solg" viewBox="0 0 100 100" aria-hidden="true"><path d="M48.2 26.1L50.0 2.0L51.8 26.1ZM52.9 26.2Q52.2 17.4 56.8 14.2Q61.0 11.2 58.7 6.2Q63.8 14.1 59.5 17.8Q56.4 20.9 56.4 26.9ZM57.5 27.2L68.4 5.7L60.8 28.6ZM61.8 29.1Q64.5 20.7 70.0 19.5Q75.0 18.4 74.8 12.9Q76.4 22.1 71.1 23.9Q67.0 25.6 64.8 31.1ZM65.7 31.8L83.9 16.1L68.2 34.3ZM68.9 35.2Q74.6 28.5 80.1 29.4Q85.2 30.4 87.1 25.2Q85.1 34.4 79.5 33.9Q75.1 34.0 70.9 38.2ZM71.4 39.2L94.3 31.6L72.8 42.5ZM73.1 43.6Q80.9 39.5 85.7 42.5Q90.0 45.3 93.8 41.3Q88.4 49.0 83.4 46.4Q79.3 44.8 73.8 47.1ZM73.9 48.2L98.0 50.0L73.9 51.8ZM73.8 52.9Q82.6 52.2 85.8 56.8Q88.8 61.0 93.8 58.7Q85.9 63.8 82.2 59.5Q79.1 56.4 73.1 56.4ZM72.8 57.5L94.3 68.4L71.4 60.8ZM70.9 61.8Q79.3 64.5 80.5 70.0Q81.6 75.0 87.1 74.8Q77.9 76.4 76.1 71.1Q74.4 67.0 68.9 64.8ZM68.2 65.7L83.9 83.9L65.7 68.2ZM64.8 68.9Q71.5 74.6 70.6 80.1Q69.6 85.2 74.8 87.1Q65.6 85.1 66.1 79.5Q66.0 75.1 61.8 70.9ZM60.8 71.4L68.4 94.3L57.5 72.8ZM56.4 73.1Q60.5 80.9 57.5 85.7Q54.7 90.0 58.7 93.8Q51.0 88.4 53.6 83.4Q55.2 79.3 52.9 73.8ZM51.8 73.9L50.0 98.0L48.2 73.9ZM47.1 73.8Q47.8 82.6 43.2 85.8Q39.0 88.8 41.3 93.8Q36.2 85.9 40.5 82.2Q43.6 79.1 43.6 73.1ZM42.5 72.8L31.6 94.3L39.2 71.4ZM38.2 70.9Q35.5 79.3 30.0 80.5Q25.0 81.6 25.2 87.1Q23.6 77.9 28.9 76.1Q33.0 74.4 35.2 68.9ZM34.3 68.2L16.1 83.9L31.8 65.7ZM31.1 64.8Q25.4 71.5 19.9 70.6Q14.8 69.6 12.9 74.8Q14.9 65.6 20.5 66.1Q24.9 66.0 29.1 61.8ZM28.6 60.8L5.7 68.4L27.2 57.5ZM26.9 56.4Q19.1 60.5 14.3 57.5Q10.0 54.7 6.2 58.7Q11.6 51.0 16.6 53.6Q20.7 55.2 26.2 52.9ZM26.1 51.8L2.0 50.0L26.1 48.2ZM26.2 47.1Q17.4 47.8 14.2 43.2Q11.2 39.0 6.2 41.3Q14.1 36.2 17.8 40.5Q20.9 43.6 26.9 43.6ZM27.2 42.5L5.7 31.6L28.6 39.2ZM29.1 38.2Q20.7 35.5 19.5 30.0Q18.4 25.0 12.9 25.2Q22.1 23.6 23.9 28.9Q25.6 33.0 31.1 35.2ZM31.8 34.3L16.1 16.1L34.3 31.8ZM35.2 31.1Q28.5 25.4 29.4 19.9Q30.4 14.8 25.2 12.9Q34.4 14.9 33.9 20.5Q34.0 24.9 38.2 29.1ZM39.2 28.6L31.6 5.7L42.5 27.2ZM43.6 26.9Q39.5 19.1 42.5 14.3Q45.3 10.0 41.3 6.2Q49.0 11.6 46.4 16.6Q44.8 20.7 47.1 26.2ZM28.4 50a21.6 21.6 0 1 0 43.2 0a21.6 21.6 0 1 0 -43.2 0Z"/></svg>
     <canvas class="fx"></canvas>
     <div class="wrap">
-      ${P.nombre ? `<div class="hello">Hola, <b>${esc(P.nombre)}</b> <button onclick="go('avatar')">editar personaje</button></div>` : ''}
+      ${P.nombre ? `<div class="hello">Hola, <b>${esc(P.nombre)}</b> <button onclick="go('avatar')">editar personaje</button></div>` : gBlock() ? `<div class="hello">¿Ya jugaste? <button onclick="go('avatar')">Iniciá sesión</button></div>` : ''}
       <div class="kicker">Historia argentina · de 1806 a 2001</div>
       <h1 class="big" style="margin-top:10px">${[...'TERTULIA'].map((c, i) => `<span class="lt" style="animation-delay:${i * 90}ms">${c}</span>`).join('')}<br><span class="baj">Las ideas que hicieron la Argentina</span></h1>
       <p class="lead">Viajá a los momentos que hicieron el país, discutí con quienes lo pensaron y decidí de qué lado estás.</p>
@@ -1912,6 +1921,7 @@ function ttEnd(now) {
 /* ===== Jugar al azar: elige un momento que todavía no ganaste ===== */
 function wonScene(id) { return !!((P.premios || {})[id] || (P.museo || {})[id]); }
 function jugarAzar(b) {
+  if (!P.ava) return go('select', { scene: pickOne(activeScenes()).id });
   const all = activeScenes().filter(e => sceneChars(e).length), pool = all.filter(e => !wonScene(e.id));
   if (!pool.length) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = all.length ? '🏆 ¡Ya ganaste todos los momentos! Elegí uno para volver a jugarlo.' : 'Todavía no hay momentos para jugar.'; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); return; }
   if (b) { if (b.dataset.busy) return; b.dataset.busy = 1; b.classList.add('rolling'); }
@@ -3039,8 +3049,12 @@ const medalTotal = () => medalEras().length;
 const medalCount = () => medalEras().filter(m => m.played === m.scenes.length).length;
 let MEDAL_ICON = ['🏛️', '⛪', '🔭', '💡', '🏭', '📻'];
 /* foto de medalla desde la pestaña Medallas (si no hay, queda el dibujito) */
+/* medallas recortadas, sin fondo: id de la foto de Drive -> archivo. Si en la planilla se carga otra foto, se usa esa */
+const MED_CUT = {"11Quzy6cNHba6ge2bwsOwsKtwcq3FVq6E": "medalla-independencia.webp", "1CblJJ59QCD1D5iWJ9bXz_R5Fa8Isuuhf": "medalla-rosas.webp", "1Vowg8NkTrL09x5V6aAqsxBlttvz4scN9": "medalla-estado.webp", "1_Vwoo5_hCU97S1MmzQ9qNpwLoPzepmaW": "medalla-derechos.webp", "1FD_c-v4cgUvzpE_l3zk0n2s4KHSWxyC-": "medalla-golpes.webp", "12noLWRYHkPKK4sj_KX5kqV5ujInvW_8E": "medalla-democracia.webp", "1PW01oHdX0ZloprfmxhgacNTH2_Vjwo6q": "medalla-final.webp"};
 function medalVis(tipo, id, icon) {
   const u = DB.medal && DB.medal.get(idn(tipo) + '|' + idn(id));
+  const cut = u && Object.keys(MED_CUT).find(k => u.includes(k));
+  if (cut) return `<img class="mimgd mcut" src="${MED_CUT[cut]}" alt="" onerror="this.outerHTML='${icon}'">`;
   return u ? `<img class="mimgd" src="${esc(u)}" alt="" onerror="this.outerHTML='${icon}'">` : icon;
 }
 function finishScene(R, id) {
@@ -3762,7 +3776,8 @@ async function gLogin(resp) {
     P.uid = 'g' + d.sub; if (!P.nombre) P.nombre = (d.nombre || d.email.split('@')[0]).slice(0, 24);
     const nuevo = !$('#modal').dataset.lock ? false : true;
     try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {}
-    gSync(true); delete $('#modal').dataset.lock; closeModal(); render(); updCount(); reg(nuevo ? 'visita' : 'nombre');
+    gSync(true); delete $('#modal').dataset.lock; closeModal(); updCount(); reg(nuevo ? 'visita' : 'nombre');
+    AV = null; if (P.ava) { const pm = PEDIDO; PEDIDO = null; pm ? go('select', { scene: pm }) : go('home'); } else render();
   } catch (e) { if (m) m.textContent = 'No se pudo iniciar sesión. Probá de nuevo en un rato.'; }
 }
 let _gT = null;
@@ -3802,7 +3817,7 @@ function resetGame() { try { localStorage.removeItem(STORE); } catch (e) {} loca
   /* ?momento=id: link que llega desde AGORA directo a un momento */
   PEDIDO = new URLSearchParams(location.search).get('momento');
   if (PEDIDO) { history.replaceState(null, '', location.pathname); const pe = DB.esc.get(PEDIDO); if (!pe || !pe.on) PEDIDO = null; }
-  if (!P.ava) S.screen = 'avatar';
+  if (PEDIDO && !P.ava) S.screen = 'avatar';
   else if (PEDIDO) { S.screen = 'select'; S.scene = PEDIDO; PEDIDO = null; }
   render();
   if (PRUEBA_TESORO && P.ava) { S.mv = 'tesoro'; go('legacy'); }
