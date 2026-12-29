@@ -1569,6 +1569,7 @@ body{background-image:radial-gradient(ellipse at 50% -10%,rgba(116,172,223,.38),
 .mcr.dr{transform:rotateY(180deg);background:radial-gradient(circle at 50% 45%,#FFF8DF,#FFD77E 32%,#C67A22 72%,#5A2A10)}
 @media(prefers-reduced-motion:reduce){.mcar,.mcar::before,.mcr.fr::after{animation:none}.mgir{transition:none}}
 #mus .mstage:has(.mvit:nth-of-type(5)) .mvit .mvlab{max-width:104%;width:max-content;white-space:normal;text-align:center;line-height:1.200;overflow:visible;-webkit-line-clamp:unset}
+.tsmodal{padding:22px 18px 20px}.tsmodal h3{margin:6px 44px 8px 0}.tsmodal>p{margin:0 0 8px;line-height:1.45}.tsmodal .tsop{margin-top:10px}
 </style>
 </head>
 <body>
@@ -4137,21 +4138,22 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') museoClose
 /* ---------- MI LEGADO ---------- */
 /* ---------- SALA SECRETA ---------- */
 const TESORO = [
-  { id: 'educar', ic: '📚', tema: '¿Para qué se educa?', ops: [
-    { pen: 'sarmiento', txt: 'Para formar ciudadanos. Un país que no enseña a leer a todos no puede gobernarse a sí mismo.' },
-    { pen: 'mariquita_sanchez', txt: 'Para que las mujeres también puedan decidir. Una casa y un país sin mujeres educadas quedan a mitad de camino.' },
-    { pen: 'estrada', txt: 'Para transmitir valores. Esa tarea es primero de las familias, y el Estado no puede reemplazarlas.' },
-    { pen: 'sztajnszrajber', txt: 'Para aprender a preguntar. Educar es animarse a dudar de lo que parece obvio.' }] },
-  { id: 'libre', ic: '🕊️', tema: '¿Qué hace libre a un país?', ops: [
-    { pen: 'moreno', txt: 'Que el pueblo sepa lo que hacen sus gobernantes y pueda decir lo que piensa sin miedo.' },
-    { pen: 'bolivar', txt: 'Unirse con sus vecinos. Un pueblo americano aislado siempre va a depender de los más fuertes.' },
-    { pen: 'benegas_lynch', txt: 'Que se respete el proyecto de vida de cada persona, sin que el Estado decida por ella.' },
-    { pen: 'ferrer', txt: 'Poder decidir su propio rumbo económico, sin que la deuda lo decida por él.' }] },
-  { id: 'justo', ic: '⚖️', tema: '¿Cómo se repara una injusticia?', ops: [
-    { pen: 'nino', txt: 'Con un juicio justo y con reglas claras. La ley tiene que valer también para quienes tuvieron el poder.' },
-    { pen: 'sabato', txt: 'Primero, con la verdad. Lo que no se cuenta puede volver a pasar.' },
-    { pen: 'bonafini', txt: 'Sin olvidar a nadie. Mientras haya responsables sin juzgar, hay que seguir reclamando.' },
-    { pen: 'laclau', txt: 'Cuando quienes sufren reclamos distintos se reconocen y se unen, recién ahí pueden cambiar las cosas.' }] }
+  { id: 'educar', ic: '📚', tema: '¿Para qué se educa?', dil: '¿Para formar ciudadanos, brillar en sociedad, educar el alma o dudar de todo?', ops: [
+    { pen: 'sarmiento', tit: 'Civilizar y ordenar', txt: 'Una escuela común y obligatoria para dejar atrás la “barbarie”, formar trabajadores y crear ciudadanos capaces de sostener una nación.' },
+    { pen: 'mariquita_sanchez', tit: 'Ilustrar para progresar', txt: 'Se educa para la vida, no solo para los libros. Educar a las mujeres es la clave para dejar atrás el atraso colonial.' },
+    { pen: 'estrada', tit: 'Formar la moral', txt: 'Sin religión ni valores, la escuela forma gente fría. Hay que educar personas con principios, que le pongan límites al Estado.' },
+    { pen: 'sztajnszrajber', tit: 'Incomodar', txt: 'Si la escuela solo adapta a las personas a lo que ya existe, domestica. Se educa para dudar y cuestionar el poder.' }] },
+  { id: 'libre', ic: '🕊️', tema: '¿Qué hace libre a un país?', dil: '¿La igualdad, la unión con los vecinos, un Estado fuerte o uno mínimo?', ops: [
+    { pen: 'moreno', tit: 'El pueblo soberano', txt: 'No alcanza con cambiar de amo. Hay que terminar con los privilegios y que el pueblo decida su destino.' },
+    { pen: 'bolivar', tit: 'La Patria Grande', txt: 'Ninguna república aislada es libre frente a las potencias. La libertad se defiende con los pueblos de América unidos.' },
+    { pen: 'cristina_kirchner', tit: 'Un Estado presente', txt: 'Sin soberanía económica ni justicia social no hay libertad. El Estado debe regular y garantizar derechos, para que no sea solo de los que tienen plata.' },
+    { pen: 'milei', tit: 'El libre mercado', txt: 'Un Estado enorme asfixia al que produce. Hay libertad cuando se respetan la vida, la propiedad privada y el mercado, con pocos impuestos y regulaciones.' }] },
+  { id: 'justo', ic: '⚖️', tema: '¿Cómo se repara una injusticia?', dil: '¿Con derechos, con cárcel, con política, con la ley o sin dar nunca el tema por cerrado?', ops: [
+    { pen: 'peron', tit: 'La justicia social', txt: 'La mayor injusticia es la desigualdad. Se repara con trabajo, dignidad y bienestar para los humildes, no solo en los tribunales.' },
+    { pen: 'bonafini', tit: 'Ni olvido ni perdón', txt: 'Sin reconciliación con el terrorismo de Estado: cárcel común y efectiva para todos los responsables.' },
+    { pen: 'laclau', tit: 'La disputa política', txt: 'Se repara cuando los excluidos unen sus reclamos y logran cambiar las reglas del poder.' },
+    { pen: 'sztajnszrajber', tit: 'Nunca se cierra', txt: 'Una sentencia no termina con la injusticia. Creer que ya está reparada es dejar de mirar el dolor que sigue.' },
+    { pen: 'nino', tit: 'La ley para todos', txt: 'Con un juicio justo y reglas claras, que valgan también para quienes tuvieron el poder.' }] }
 ];
 function tesoroBg() { if (musMia('salon')) return musMia('salon'); const c = norm(DB.config && DB.config.museo_tesoro); return c ? imgUrl(c, 'museo', 'tesoro') : 'sala-secreta.jpg'; }
 /* link de prueba: ...?prueba=tesoro abre la sala secreta sin completar el juego (no guarda progreso) */
@@ -4191,8 +4193,8 @@ function tesoroHTML() {
 function tesoroDeb(k) {
   const t = TESORO[k], ops = t.ops.filter(o => DB.pen.has(o.pen));
   openModal(`<div class="tsmodal"><span class="kicker">${t.ic} Debate fuera del tiempo</span><h3 class="serif">${esc(t.tema)}</h3>
-    <p class="muted">Cuatro voces de épocas distintas. ¿Con quién estás de acuerdo?</p>
-    ${ops.map(o => { const p = DB.pen.get(o.pen); return `<button class="opt tsop ${P.tesoro && P.tesoro[t.id] === o.pen ? 'on' : ''}" onclick="tesoroPick(${k},'${o.pen}')">${penPt(p, 'round', 16)}<div><span class="tag">${esc(p.nombre)} · ${esc(p.epoca || '')}</span><h4>${esc(o.txt)}</h4></div></button>`; }).join('')}</div>`);
+    <p>${esc(t.dil)}</p><p class="muted">¿Con quién estás de acuerdo?</p>
+    ${ops.map(o => { const p = DB.pen.get(o.pen); return `<button class="opt tsop ${P.tesoro && P.tesoro[t.id] === o.pen ? 'on' : ''}" onclick="tesoroPick(${k},'${o.pen}')">${penPt(p, 'round', 16)}<div><span class="tag">${esc(p.nombre)} · ${esc(p.epoca || '')}</span><h4>${esc(o.tit)}</h4><p style="margin:4px 0 0;line-height:1.45">${esc(o.txt)}</p></div></button>`; }).join('')}<p class="muted" style="font-size:.85em;margin-top:12px">Resumen de cada postura. No son frases textuales.</p></div>`);
 }
 function tesoroPick(k, pen) {
   const t = TESORO[k]; P.tesoro = P.tesoro || {}; const nuevo = !P.tesoro[t.id]; P.tesoro[t.id] = pen;
