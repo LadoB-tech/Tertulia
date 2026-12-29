@@ -1568,6 +1568,7 @@ body{background-image:radial-gradient(ellipse at 50% -10%,rgba(116,172,223,.38),
 .mcr.fr .velita{width:46px;filter:drop-shadow(0 0 16px #FFB64A)}.mcr small{font:600 17px/1.300 Inter,sans-serif;color:#F0DDB4}.mcr b{font:700 38px/1.060 var(--serif);color:#FFD37A;text-wrap:balance;text-shadow:0 2px 14px rgba(255,170,50,.4)}.mcr b.gr{font-size:74px}.mcr p{margin:4px 0 0;font:500 19px/1.350 var(--serif);max-width:20ch;text-wrap:balance}.mcr em{margin-top:10px;font:700 15px Inter,sans-serif;padding:11px 20px;border-radius:99px;background:#FBC02D;color:#2A1708}
 .mcr.dr{transform:rotateY(180deg);background:radial-gradient(circle at 50% 45%,#FFF8DF,#FFD77E 32%,#C67A22 72%,#5A2A10)}
 @media(prefers-reduced-motion:reduce){.mcar,.mcar::before,.mcr.fr::after{animation:none}.mgir{transition:none}}
+#mus .mstage:has(.mvit:nth-of-type(5)) .mvit .mvlab{max-width:104%;width:max-content;white-space:normal;text-align:center;line-height:1.200;overflow:visible;-webkit-line-clamp:unset}
 </style>
 </head>
 <body>
@@ -2314,7 +2315,7 @@ const PISTA = {
   rosas_1845: 'Es chiquita. No llevarla podía ser peligroso.', constitucion_1853: 'Pasó de mano en mano y escribió muchos nombres.', desierto_1879: 'Brilla y se lleva sobre el pecho.', buenos_aires_1884: 'Gira. Los chicos buscaban ahí el país de sus padres.',
   saenz_pena_1912: 'Se hizo para guardar secretos.', reforma_1918: 'Salió de Córdoba y dio la vuelta a América Latina.', octubre_1945: 'Toda la familia se sentaba alrededor.', voto_femenino_1947: 'Entra en una cartera y cambió la vida de millones.',
   cordobazo_1969: 'Es un juguete. Esa vez frenó caballos.', dictadura_1977: 'Copió una carta que los diarios no publicaron.', malvinas_1982: 'Lo usó alguien de 18 o 19 años.', juntas_1985: 'Empezó siendo un pañal.', argentina_1989: 'A la noche ya valía menos que a la mañana.', argentina_2001: 'Está abollada, y no fue por cocinar.',
-  campo_2008: 'Estaba encendido a las 4.24 de la madrugada.', elecciones_2023: 'Adentro hay un secreto que nadie te puede preguntar.'
+  campo_2008: 'Entra en la mano de un chico. Los de verdad cortaron rutas.', elecciones_2023: 'Tardó 36 años en conseguir lo que lleva arriba del escudo.'
 };
 const pistaDe = e => (e.obj && e.obj.pista) || PISTA[e.id] || '';
 
@@ -3153,7 +3154,7 @@ function fichaHTML(id, mesa) {
     <h3>${esc(p.nombre)}</h3><div class="yrs">${esc(p.completo)} · ${penYears(p)}</div>
     ${p.corriente ? `<span class="cc">${esc(p.corriente)}</span>` : ''}${posta(p)}
     ${now ? blk('En ' + esc(fmtY(e.anio)), P_(now), 'now') : ''}
-    ${blk('Quién fue', P_(p.bio))}
+    ${blk(!p.muer && (p.nac >= 1940 || p.id === 'buzzi') ? 'Quién es' : 'Quién fue', P_(p.bio))}
     ${cartaHTML(p)}
     ${mesa && rest ? `<div class="more">Deslizá para ver más ↓</div>` : ''}
     ${rest}
@@ -3968,10 +3969,11 @@ const MUS_IMG = { fachada: '1uxUHGOk0Aw2eJfB7GSBo5m1_SeUMqPxJ', pasillo: '169gV2
   sala_3: '1o7YLCORTuoxum9tnpFKH5Bi-tYNJsrWe', sala_4: '1lHjoLj-zbUuXFUz46f7rBf8QQPjIIk0d', sala_5: '1cEI1cRTk5fULzSlSbV61E3rN8WPG6LL6', sala_6: '1HFuzNS8w9IeXvXKWH924NB2jtvETtITu' };
 /* una sala por época; la foto se cambia en la pestaña Museo (las fotos propias se arman con tres vitrinas) */
 /* si en la planilla no hay foto, usa la que vino con el juego */
-const MUS_LOCAL = ['fachada', 'pasillo', 'sala_1', 'sala_2', 'sala_3', 'sala_4', 'sala_5', 'salon'];
+const MUS_LOCAL = ['fachada', 'pasillo', 'sala_1', 'sala_2', 'sala_3', 'sala_4', 'sala_5', 'sala_6', 'salon'];
 const musMia = k => (DB.museo && DB.museo.get(k)) || (MUS_LOCAL.includes(k) ? `museo-${k}.webp` : '');
 const V_XIX = [[24.0, 71.8, 45.3, 13.9], [42.9, 69.6, 48.5, 11.1], [56.4, 68.0, 50.7, 9.2], [66.1, 66.6, 52.1, 8.0]], V_45 = [[12.7, 61.8, 37.8, 12.4], [31.3, 61.8, 37.8, 10.5], [50.0, 61.8, 37.8, 8.9], [68.6, 61.8, 37.8, 10.5], [87.3, 61.8, 37.8, 12.4]], V_XXI = [[22.2, 65.2, 42.4, 13.6], [50.0, 65.2, 42.4, 10.5], [77.8, 65.2, 42.4, 13.6]];
-const MUS_R = [0, 1, 2, 3, 4, 5].map(i => ({ get n() { return ERAS[i] || ''; }, g: i, k: 'sala_' + i, get f() { return musMia('sala_' + (i + 1)) || (i < 3 ? 'sala-xix.jpg' : i < 5 ? 'sala-1945.jpg' : 'sala-xxi.jpg'); }, get s() { return musMia('sala_' + (i + 1)) ? V_XXI : i < 3 ? V_XIX : i < 5 ? V_45 : V_XXI; } }));
+const V_5 = [[22.2, 65.2, 42.4, 13.6], [36.9, 65.2, 42.4, 10.5], [50.0, 65.2, 42.4, 10.5], [63.1, 65.2, 42.4, 10.5], [77.8, 65.2, 42.4, 13.6]];
+const MUS_R = [0, 1, 2, 3, 4, 5].map(i => ({ get n() { return ERAS[i] || ''; }, g: i, k: 'sala_' + i, get f() { return musMia('sala_' + (i + 1)) || (i < 3 ? 'sala-xix.jpg' : i < 5 ? 'sala-1945.jpg' : 'sala-xxi.jpg'); }, get s() { return i === 5 && /museo-sala_6\.webp$/.test(musMia('sala_6')) ? V_5 : musMia('sala_' + (i + 1)) ? V_XXI : i < 3 ? V_XIX : i < 5 ? V_45 : V_XXI; } }));
 const MUS_G = MUS_R.map((x, i) => ({ get n() { return ERAS[i] || ''; }, r: [i] }));
 const MUS_ROOMS = { map: f => MUS_R.map((x, i) => f(x.n, i)) };
 function musRoomIdx(y) { return Math.min(eraIdxYear(y), 5); }
