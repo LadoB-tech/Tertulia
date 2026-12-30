@@ -3050,7 +3050,7 @@ function vScene(rd) {
         ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
           <button class="opt" onclick="chooseDec(${k})">${penPt(p, 'round', 16)}<div><span class="tag">Con ${esc(p.nombre)}${posta(p)}</span><h4>${esc(optTxt(d))}</h4></div></button>`; }).join('')}
       </div>
-      <p class="recre">${reciente(e) ? "Las frases entre comillas son textuales. El resto resume la postura de cada persona." : "Lo que dice cada personaje está recreado a partir de sus ideas. No son citas textuales."}</p>`;
+      <p class="recre">${textual(e) ? "Las frases entre comillas son textuales. El resto resume la postura de cada persona." : "Lo que dice cada personaje está recreado a partir de sus ideas. No son citas textuales."}</p>`;
   if (!R.cmpOk && e.quePaso) return vCompare(e, ans, decs, per);
   return `${sceneMini(e, per)}${vDecResult(ans, decs)}`;
 }
@@ -3071,6 +3071,8 @@ function meSeat(style) {
   return `<div class="seat me" ${style ? `style="${style}"` : ''}>${perPt(per, 'round', 22)}<b>Vos${per.gen ? '' : ' · ' + esc(per.nombre)}</b></div>`;
 }
 const reciente = e => e && (e.anio || 0) >= 2003;
+/* desde el 30/12 todos los momentos usan posturas resumidas y frases reales */
+const textual = e => !!e;
 const aniosTxt = () => { const y = activeScenes().map(e => e.anio).filter(Boolean); return y.length ? Math.min(...y) + ' a ' + Math.max(...y) : '1806 a 2001'; };
 function vMesa(e, ctx) {
   const ids = debIds(e), prev = scenePrev(e), foto = !!e.debateImg;
